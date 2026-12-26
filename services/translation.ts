@@ -8,7 +8,29 @@ interface DictionaryEntry {
 
 // Index by English word (lowercase) -> array of entries (since same word can have multiple translations)
 let dictionaryData: Record<string, DictionaryEntry[]> = {};
+// Reverse index: Spanish word (lowercase, accent-stripped variants included) -> entries
+let reverseDictionaryData: Record<string, DictionaryEntry[]> = {};
 let isLoaded = false;
+
+function normalizeLookupKey(word: string): string {
+  return word.toLowerCase().trim();
+}
+
+function stripDiacritics(word: string): string {
+  return word.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function indexSpanishEntry(entry: DictionaryEntry) {
+  const keys = new Set<string>();
+  const normalized = normalizeLookupKey(entry.es);
+  if (normalized) keys.add(normalized);
+  const stripped = stripDiacritics(normalized);
+  if (stripped) keys.add(stripped);
+  keys.forEach((key) => {
+    if (!reverseDictionaryData[key]) reverseDictionaryData[key] = [];
+    reverseDictionaryData[key].push(entry);
+  });
+}
 
 export const loadKaikkiData = async (): Promise<void> => {
   if (isLoaded) {
@@ -27,6 +49,7 @@ export const loadKaikkiData = async (): Promise<void> => {
     
     // Index by English word (lowercase) -> array of entries
     dictionaryData = {};
+    reverseDictionaryData = {};
     if (Array.isArray(data)) {
       let indexedCount = 0;
       let skippedCount = 0;
@@ -38,6 +61,7 @@ export const loadKaikkiData = async (): Promise<void> => {
               dictionaryData[normalized] = [];
             }
             dictionaryData[normalized].push(entry);
+            indexSpanishEntry(entry);
             indexedCount++;
           } else {
             skippedCount++;
@@ -46,7 +70,9 @@ export const loadKaikkiData = async (): Promise<void> => {
           skippedCount++;
         }
       });
-      console.log(`Indexed ${indexedCount} entries into ${Object.keys(dictionaryData).length} unique English words`);
+      console.log(
+        `Indexed ${indexedCount} entries into ${Object.keys(dictionaryData).length} unique English words and ${Object.keys(reverseDictionaryData).length} unique Spanish keys`
+      );
       if (skippedCount > 0) {
         console.log(`Skipped ${skippedCount} invalid entries`);
       }
@@ -184,6 +210,60 @@ export const getDictionaryStats = () => {
   return {
     totalWords: Object.keys(dictionaryData).length,
     totalEntries: Object.values(dictionaryData).reduce((sum, entries) => sum + entries.length, 0),
+    spanishKeys: Object.keys(reverseDictionaryData).length,
   };
+};
+
+function findSpanishEntries(spanishWord: string): DictionaryEntry[] {
+  if (!spanishWord || !spanishWord.trim()) return [];
+
+  const normalized = normalizeLookupKey(spanishWord);
+  let entries = reverseDictionaryData[normalized];
+  if (entries && entries.length > 0) return entries;
+
+  const stripped = stripDiacritics(normalized);
+  if (stripped !== normalized) {
+    entries = reverseDictionaryData[stripped];
+    if (entries && entries.length > 0) return entries;
+  }
+
+  return [];
+}
+
+/** Reverse lookup: Spanish → English using the same dictionary JSON. */
+export const lookupEnglishTranslation = (spanishWord: string): string | null => {
+  const entries = findSpanishEntries(spanishWord);
+  if (entries.length > 0) {
+    console.log(`Found English translation for "${spanishWord}": ${entries[0].en}`);
+    return entries[0].en;
+  }
+
+  console.warn(`No English translation found for "${spanishWord}"`);
+  return null;
+};
+
+export const getAllEnglishTranslations = (spanishWord: string): string[] => {
+  const entries = findSpanishEntries(spanishWord);
+  const translations = new Set<string>();
+  entries.forEach((entry) => translations.add(entry.en));
+  return Array.from(translations);
+};
+
+export const getDictionaryEntryBySpanish = (spanishWord: string): DictionaryEntry | null => {
+  const entries = findSpanishEntries(spanishWord);
+  return entries.length > 0 ? entries[0] : null;
+};
+
+/** Test helper: inject dictionary entries without loading the JSON file. */
+export const __setDictionaryForTests = (entries: DictionaryEntry[]) => {
+  dictionaryData = {};
+  reverseDictionaryData = {};
+  entries.forEach((entry) => {
+    const normalized = entry.en.toLowerCase().trim();
+    if (!dictionaryData[normalized]) dictionaryData[normalized] = [];
+    dictionaryData[normalized].push(entry);
+    indexSpanishEntry(entry);
+  });
+  isLoaded = true;
 };
 

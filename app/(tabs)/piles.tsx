@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Alert,
   FlatList,
 } from 'react-native';
+import { appAlert } from '@/utils/alert';
 import { MaterialIcons } from '@expo/vector-icons';
 import { getPiles, savePile, deletePile, getFlashcardsByPile } from '@/services/storage';
 import { Pile } from '@/types';
@@ -37,7 +37,7 @@ export default function PilesScreen() {
 
   const handleCreatePile = async () => {
     if (!newPileName.trim()) {
-      Alert.alert('Error', 'Please enter a pile name');
+      appAlert('Error', 'Please enter a pile name');
       return;
     }
 
@@ -58,7 +58,7 @@ export default function PilesScreen() {
   const handleDeletePile = async (pileId: string) => {
     const flashcards = await getFlashcardsByPile(pileId);
     
-    Alert.alert(
+    appAlert(
       'Delete Pile',
       `Are you sure you want to delete this pile? ${flashcards.length} flashcard(s) will also be deleted.`,
       [
@@ -82,7 +82,7 @@ export default function PilesScreen() {
 
   const handleSaveEdit = async (pileId: string) => {
     if (!editingPileName.trim()) {
-      Alert.alert('Error', 'Pile name cannot be empty');
+      appAlert('Error', 'Pile name cannot be empty');
       return;
     }
 

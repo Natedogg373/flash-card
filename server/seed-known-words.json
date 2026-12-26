@@ -1,0 +1,356 @@
+[
+  {
+    "es": "llamarse",
+    "en": "to be called",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'Me llamo Nate' (placement 2026-11-07, unaided)."
+  },
+  {
+    "es": "vivir",
+    "en": "to live",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'yo vivo en Texas'; later 'vivía' correct for childhood background (2026-12-12)."
+  },
+  {
+    "es": "novia",
+    "en": "girlfriend",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'Mi novia' used multiple times, including free writing 2026-11-22."
+  },
+  {
+    "es": "hermano",
+    "en": "brother",
+    "pile": "Known",
+    "reason": "Vocabulary hermano/a: production 2 ('dos hermanos') and recognition 2 (sister, reading Q8)."
+  },
+  {
+    "es": "trabajar",
+    "en": "to work",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: trabajan, trabajé, and trabajo produced unaided."
+  },
+  {
+    "es": "restaurante",
+    "en": "restaurant",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'en un restaurante' (placement Q2, unaided)."
+  },
+  {
+    "es": "feliz",
+    "en": "happy",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'estoy feliz' (placement Q3, unaided)."
+  },
+  {
+    "es": "mañana",
+    "en": "tomorrow",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'mañana vamos' and 'tiempo mañana' (placement, unaided)."
+  },
+  {
+    "es": "visitar",
+    "en": "to visit",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'vamos a visitar su familia'. Personal-a gap is grammar, not the verb."
+  },
+  {
+    "es": "familia",
+    "en": "family",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'su familia', reused in free writing 2026-11-22."
+  },
+  {
+    "es": "zapato",
+    "en": "shoe",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'estos zapatos' (placement Q4, unaided)."
+  },
+  {
+    "es": "barato",
+    "en": "cheap",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: lexical meaning demonstrated in 'mas barato'."
+  },
+  {
+    "es": "ver",
+    "en": "to see / to watch",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'vimos una película' and 'veo la tele'. A later tense-choice miss (vieron for veían) is grammar, not the word."
+  },
+  {
+    "es": "película",
+    "en": "movie",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'una pelicula' (accent only)."
+  },
+  {
+    "es": "sábado",
+    "en": "Saturday",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: meaning communicated in 'todos los sabados'. Gender/phrase issues are grammar."
+  },
+  {
+    "es": "dar",
+    "en": "to give",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'me dio un regalo' (placement Q7, unaided)."
+  },
+  {
+    "es": "regalo",
+    "en": "gift",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'un regalo' (placement Q7, unaided)."
+  },
+  {
+    "es": "llover",
+    "en": "to rain",
+    "pile": "Known",
+    "reason": "Vocabulary: recognition 2 in reading Q8 and production 2 ('llovía'), repeated correctly 2026-12-12."
+  },
+  {
+    "es": "tiempo",
+    "en": "time",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'Si tengo tiempo mañana'; also 'pasando tiempo' in free writing."
+  },
+  {
+    "es": "llamar",
+    "en": "to call",
+    "pile": "Known",
+    "reason": "Vocabulary: production 2 ('voy a llamarte') and recognition 2 (chose llamó)."
+  },
+  {
+    "es": "viaje",
+    "en": "trip",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: lemma demonstrated in 'sobre la viaje'. Gender (el viaje) is a separate grammar note."
+  },
+  {
+    "es": "planear",
+    "en": "to plan",
+    "pile": "Known",
+    "reason": "Vocabulary production 2: 'yo planeo a viajar'. Extra 'a' is a construction gap, not the lemma."
+  },
+  {
+    "es": "tener",
+    "en": "to have",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Mi novia tiene dos hermanos' and 'Si tengo tiempo'. (Past-tense age tenía was a tense miss, not a missing word.)"
+  },
+  {
+    "es": "ir",
+    "en": "to go",
+    "pile": "Known",
+    "reason": "Produced accurately unaided across sessions: vamos, voy, fui, fuimos."
+  },
+  {
+    "es": "estar",
+    "en": "to be (state/location)",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Estoy feliz', 'estuve en casa', 'estábamos pasando tiempo'."
+  },
+  {
+    "es": "ser",
+    "en": "to be (identity/description)",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Cuando era niño' and 'fue la noche de año nuevo'."
+  },
+  {
+    "es": "querer",
+    "en": "to want",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Quiero hablar contigo' and 'Quiero que puedes venir'."
+  },
+  {
+    "es": "poder",
+    "en": "to be able to / can",
+    "pile": "Known",
+    "reason": "Present produced accurately unaided: 'Si no puedes, me dices'. Pretérito forms were mixed, so this seeds the word, not the irregular past."
+  },
+  {
+    "es": "venir",
+    "en": "to come",
+    "pile": "Known",
+    "reason": "Produced unaided in placement: 'venir a cena' (infinitive retrieved; a cenar is the natural correction)."
+  },
+  {
+    "es": "decir",
+    "en": "to say / to tell",
+    "pile": "Known",
+    "reason": "Produced unaided: 'me dices'. Later dijiste was missed, then dijeron was correct on a spaced recheck; lemma itself was retrieved."
+  },
+  {
+    "es": "porque",
+    "en": "because",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'porque mañana vamos a visitar su familia'."
+  },
+  {
+    "es": "ayer",
+    "en": "yesterday",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Ayer, yo cené...'."
+  },
+  {
+    "es": "después",
+    "en": "after / afterward",
+    "pile": "Known",
+    "reason": "Produced unaided: 'despues nosotros vimos' (accent only)."
+  },
+  {
+    "es": "cuando",
+    "en": "when",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Cuando era un niño' and 'Cuando la hora...'."
+  },
+  {
+    "es": "niño",
+    "en": "boy / child",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Cuando era un niño'."
+  },
+  {
+    "es": "fútbol",
+    "en": "soccer",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'juegué fútbol' (the jugar form was the issue, not fútbol)."
+  },
+  {
+    "es": "madre",
+    "en": "mother",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Su madre me dio un regalo'."
+  },
+  {
+    "es": "año",
+    "en": "year",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'el proximo año' and 'del año pasado' / 'año nuevo'."
+  },
+  {
+    "es": "noche",
+    "en": "night",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'bailamos en la noche' and 'la noche de año nuevo'."
+  },
+  {
+    "es": "semana",
+    "en": "week",
+    "pile": "Known",
+    "reason": "Produced unaided: 'En la semana pasado' (gender agreement off; the noun itself is correct)."
+  },
+  {
+    "es": "amigo",
+    "en": "friend",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'de mi amigo'."
+  },
+  {
+    "es": "bailar",
+    "en": "to dance",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'bailamos en la noche'."
+  },
+  {
+    "es": "tocar",
+    "en": "to play (an instrument)",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'yo toco la guitara'."
+  },
+  {
+    "es": "tele",
+    "en": "TV",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'veo la tele'."
+  },
+  {
+    "es": "trabajo",
+    "en": "work / job",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Para mi trabajo, yo trabajo...'."
+  },
+  {
+    "es": "próximo",
+    "en": "next",
+    "pile": "Known",
+    "reason": "Produced unaided: 'En el proximo año' (accent only)."
+  },
+  {
+    "es": "viajar",
+    "en": "to travel",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'planeo a viajar a Ecuador' and 'viajamos a Esmeraldas'."
+  },
+  {
+    "es": "día",
+    "en": "day",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Un día memorable'."
+  },
+  {
+    "es": "pasado",
+    "en": "past / last",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'del año pasado'."
+  },
+  {
+    "es": "tarde",
+    "en": "late",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Era tarde en la noche'."
+  },
+  {
+    "es": "playa",
+    "en": "beach",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'en la playa'."
+  },
+  {
+    "es": "celebrar",
+    "en": "to celebrate",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'todos celebramos'."
+  },
+  {
+    "es": "parar",
+    "en": "to stop",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'paró una o dos horas antes de medianoche'."
+  },
+  {
+    "es": "vestido",
+    "en": "dress",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'el vestido de mi novia'."
+  },
+  {
+    "es": "triste",
+    "en": "sad",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'Ella estuvo triste' (tense of estar is separate)."
+  },
+  {
+    "es": "hora",
+    "en": "hour",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'una o dos horas' and 'Cuando la hora...'."
+  },
+  {
+    "es": "antes",
+    "en": "before",
+    "pile": "Known",
+    "reason": "Produced accurately unaided: 'antes de medianoche'."
+  },
+  {
+    "es": "correr",
+    "en": "to run",
+    "pile": "Known",
+    "reason": "Lemma produced unaided in free response: 'correr' listed among hobbies (finite corro was the grammar issue)."
+  },
+  {
+    "es": "pasar",
+    "en": "to spend (time) / to pass",
+    "pile": "Known",
+    "reason": "Produced unaided: 'Estábamos pasando tiempo en la playa'."
+  }
+]

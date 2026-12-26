@@ -6,9 +6,15 @@ interface ProgressBarProps {
   masteryLevel: MasteryLevel;
   successRate: number;
   attemptCount: number;
+  label?: string;
 }
 
-export default function ProgressBar({ masteryLevel, successRate, attemptCount }: ProgressBarProps) {
+export default function ProgressBar({
+  masteryLevel,
+  successRate,
+  attemptCount,
+  label,
+}: ProgressBarProps) {
   const getColor = () => {
     switch (masteryLevel) {
       case 'mastered':
@@ -25,16 +31,16 @@ export default function ProgressBar({ masteryLevel, successRate, attemptCount }:
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.label}>{masteryLevel.toUpperCase()}</Text>
+        <Text style={styles.label}>{(label || masteryLevel).toUpperCase()}</Text>
         <Text style={styles.stats}>
-          {Math.round(successRate * 100)}% ({attemptCount}/10)
+          {Math.round(successRate * 100)}% ({attemptCount} attempt{attemptCount === 1 ? '' : 's'})
         </Text>
       </View>
       <View style={styles.barContainer}>
         <View
           style={[
             styles.bar,
-            { width: `${successRate * 100}%`, backgroundColor: getColor() },
+            { width: `${Math.min(100, successRate * 100)}%`, backgroundColor: getColor() },
           ]}
         />
       </View>
@@ -71,4 +77,3 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
 });
-

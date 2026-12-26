@@ -6,18 +6,28 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
+import { appAlert } from '@/utils/alert';
 import { MaterialIcons } from '@expo/vector-icons';
 import { saveFlashcard, getPiles, savePile, getFlashcards } from '@/services/storage';
-import { lookupSpanishTranslation, loadKaikkiData, getDictionaryEntry, getAllDictionaryWords, getSampleWords } from '@/services/translation';
+import {
+  lookupSpanishTranslation,
+  lookupEnglishTranslation,
+  loadKaikkiData,
+  getDictionaryEntry,
+  getDictionaryEntryBySpanish,
+  getAllDictionaryWords,
+  getSampleWords,
+} from '@/services/translation';
 import { Flashcard, Pile } from '@/types';
 import { getAvailableCategories } from '@/utils/categories';
 
 export default function CreateScreen() {
   const [englishWord, setEnglishWord] = useState('');
   const [spanishWord, setSpanishWord] = useState<string | null>(null);
+  const [spanishInput, setSpanishInput] = useState('');
+  const [lookupMode, setLookupMode] = useState<'en-to-es' | 'es-to-en'>('en-to-es');
   const [isLoading, setIsLoading] = useState(false);
   const [piles, setPiles] = useState<Pile[]>([]);
   const [selectedPileId, setSelectedPileId] = useState<string | null>(null);
@@ -50,18 +60,48 @@ export default function CreateScreen() {
       console.log(`Loaded ${categories.length} categories`);
     } catch (error) {
       console.error('Error loading data:', error);
-      Alert.alert('Error', 'Failed to load dictionary. Please refresh the app.');
+      appAlert('Error', 'Failed to load dictionary. Please refresh the app.');
     }
   };
 
   const handleLookup = async () => {
-    if (!englishWord.trim()) {
-      Alert.alert('Error', 'Please enter an English word');
+    if (!dictionaryLoaded) {
+      appAlert('Please Wait', 'Dictionary is still loading. Please try again in a moment.');
       return;
     }
 
-    if (!dictionaryLoaded) {
-      Alert.alert('Please Wait', 'Dictionary is still loading. Please try again in a moment.');
+    if (lookupMode === 'es-to-en') {
+      if (!spanishInput.trim()) {
+        appAlert('Error', 'Please enter a Spanish word');
+        return;
+      }
+      setIsLoading(true);
+      try {
+        const translation = lookupEnglishTranslation(spanishInput.trim());
+        if (translation) {
+          setEnglishWord(translation);
+          setSpanishWord(spanishInput.trim());
+          const entry = getDictionaryEntryBySpanish(spanishInput.trim());
+          if (entry) {
+            await autoCreatePilesFromEntry(entry);
+          }
+        } else {
+          appAlert(
+            'Translation Not Found',
+            `Could not find English translation for "${spanishInput}". You can still type the English word manually.`
+          );
+        }
+      } catch (error) {
+        console.error('Reverse lookup error:', error);
+        appAlert('Error', 'Failed to lookup translation');
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
+    if (!englishWord.trim()) {
+      appAlert('Error', 'Please enter an English word');
       return;
     }
 
@@ -72,21 +112,18 @@ export default function CreateScreen() {
       if (translation) {
         console.log(`Found translation: ${translation}`);
         setSpanishWord(translation);
-        
-        // Get dictionary entry to extract categories
+
         const entry = getDictionaryEntry(englishWord.trim());
         if (entry) {
-          // Auto-create piles based on pos and tags
           await autoCreatePilesFromEntry(entry);
         }
       } else {
-        // Get sample of available words to help user
         const sampleWords = getSampleWords(15);
-        const sampleText = sampleWords.length > 0 
+        const sampleText = sampleWords.length > 0
           ? `\n\nSample words available: ${sampleWords.join(', ')}...`
           : '';
-        
-        Alert.alert(
+
+        appAlert(
           'Translation Not Found',
           `Could not find Spanish translation for "${englishWord}".${sampleText}\n\nTry entering one of the words from the dictionary, or check if the word exists in your JSON file.`
         );
@@ -94,7 +131,7 @@ export default function CreateScreen() {
       }
     } catch (error) {
       console.error('Lookup error:', error);
-      Alert.alert('Error', 'Failed to lookup translation');
+      appAlert('Error', 'Failed to lookup translation');
       setSpanishWord(null);
     } finally {
       setIsLoading(false);
@@ -168,7 +205,7 @@ export default function CreateScreen() {
 
   const handleCreatePile = async () => {
     if (!newPileName.trim()) {
-      Alert.alert('Error', 'Please enter a pile name');
+      appAlert('Error', 'Please enter a pile name');
       return;
     }
 
@@ -190,17 +227,17 @@ export default function CreateScreen() {
 
   const handleSaveFlashcard = async () => {
     if (!englishWord.trim()) {
-      Alert.alert('Error', 'Please enter an English word');
+      appAlert('Error', 'Please enter an English word');
       return;
     }
 
     if (!spanishWord) {
-      Alert.alert('Error', 'Please lookup the Spanish translation first');
+      appAlert('Error', 'Please lookup the Spanish translation first');
       return;
     }
 
     if (!selectedPileId) {
-      Alert.alert('Error', 'Please select or create a pile');
+      appAlert('Error', 'Please select or create a pile');
       return;
     }
 
@@ -211,37 +248,40 @@ export default function CreateScreen() {
       pileId: selectedPileId,
       attempts: [],
       createdAt: new Date(),
+      source: 'manual',
+      updatedAt: new Date().toISOString(),
     };
 
     try {
       await saveFlashcard(flashcard);
-      Alert.alert('Success', 'Flashcard created successfully!', [
+      appAlert('Success', 'Flashcard created successfully!', [
         {
           text: 'OK',
           onPress: () => {
             setEnglishWord('');
             setSpanishWord(null);
+            setSpanishInput('');
             setSelectedPileId(null);
           },
         },
       ]);
     } catch (error) {
-      Alert.alert('Error', 'Failed to save flashcard');
+      appAlert('Error', 'Failed to save flashcard');
     }
   };
 
   const handleBulkImport = async () => {
     if (!dictionaryLoaded) {
-      Alert.alert('Please Wait', 'Dictionary is still loading. Please try again in a moment.');
+      appAlert('Please Wait', 'Dictionary is still loading. Please try again in a moment.');
       return;
     }
 
     if (piles.length === 0) {
-      Alert.alert('Error', 'Please create at least one pile first');
+      appAlert('Error', 'Please create at least one pile first');
       return;
     }
 
-    Alert.alert(
+    appAlert(
       'Bulk Import',
       'This will import all words from the dictionary. This may take a while. Continue?',
       [
@@ -323,14 +363,14 @@ export default function CreateScreen() {
               }
 
               setIsBulkImporting(false);
-              Alert.alert(
+              appAlert(
                 'Import Complete',
                 `Imported ${imported} flashcards. ${skipped} were already in your collection.`
               );
             } catch (error) {
               console.error('Bulk import error:', error);
               setIsBulkImporting(false);
-              Alert.alert('Error', 'Failed to import flashcards. Please try again.');
+              appAlert('Error', 'Failed to import flashcards. Please try again.');
             }
           },
         },
@@ -351,6 +391,60 @@ export default function CreateScreen() {
         )}
 
         <View style={styles.section}>
+          <Text style={styles.label}>Lookup direction</Text>
+          <View style={styles.modeRow}>
+            <TouchableOpacity
+              style={[styles.modeChip, lookupMode === 'en-to-es' && styles.modeChipSelected]}
+              onPress={() => setLookupMode('en-to-es')}>
+              <Text style={[styles.modeChipText, lookupMode === 'en-to-es' && styles.modeChipTextSelected]}>
+                English → Spanish
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modeChip, lookupMode === 'es-to-en' && styles.modeChipSelected]}
+              onPress={() => setLookupMode('es-to-en')}>
+              <Text style={[styles.modeChipText, lookupMode === 'es-to-en' && styles.modeChipTextSelected]}>
+                Spanish → English
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {lookupMode === 'es-to-en' && (
+          <View style={styles.section}>
+            <Text style={styles.label}>Spanish Word</Text>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                value={spanishInput}
+                onChangeText={setSpanishInput}
+                placeholder="Enter Spanish word from homework"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={dictionaryLoaded}
+              />
+              <TouchableOpacity
+                style={[
+                  styles.lookupButton,
+                  (!dictionaryLoaded || isLoading || !spanishInput.trim()) && styles.lookupButtonDisabled,
+                ]}
+                onPress={handleLookup}
+                disabled={isLoading || !spanishInput.trim() || !dictionaryLoaded}>
+                {isLoading ? (
+                  <ActivityIndicator color="#007AFF" />
+                ) : (
+                  <MaterialIcons
+                    name="search"
+                    size={24}
+                    color={dictionaryLoaded ? '#007AFF' : '#C7C7CC'}
+                  />
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.section}>
           <Text style={styles.label}>English Word</Text>
           <View style={styles.inputContainer}>
             <TextInput
@@ -362,31 +456,43 @@ export default function CreateScreen() {
               autoCorrect={false}
               editable={dictionaryLoaded}
             />
-            <TouchableOpacity
-              style={[
-                styles.lookupButton,
-                (!dictionaryLoaded || isLoading || !englishWord.trim()) && styles.lookupButtonDisabled,
-              ]}
-              onPress={handleLookup}
-              disabled={isLoading || !englishWord.trim() || !dictionaryLoaded}>
-              {isLoading ? (
-                <ActivityIndicator color="#007AFF" />
-              ) : (
-                <MaterialIcons 
-                  name="search" 
-                  size={24} 
-                  color={dictionaryLoaded ? "#007AFF" : "#C7C7CC"} 
-                />
-              )}
-            </TouchableOpacity>
+            {lookupMode === 'en-to-es' && (
+              <TouchableOpacity
+                style={[
+                  styles.lookupButton,
+                  (!dictionaryLoaded || isLoading || !englishWord.trim()) && styles.lookupButtonDisabled,
+                ]}
+                onPress={handleLookup}
+                disabled={isLoading || !englishWord.trim() || !dictionaryLoaded}>
+                {isLoading ? (
+                  <ActivityIndicator color="#007AFF" />
+                ) : (
+                  <MaterialIcons
+                    name="search"
+                    size={24}
+                    color={dictionaryLoaded ? '#007AFF' : '#C7C7CC'}
+                  />
+                )}
+              </TouchableOpacity>
+            )}
           </View>
         </View>
 
-        {spanishWord && (
+        {spanishWord && lookupMode === 'en-to-es' && (
           <View style={styles.section}>
             <Text style={styles.label}>Spanish Translation</Text>
             <View style={styles.translationBox}>
               <Text style={styles.translationText}>{spanishWord}</Text>
+            </View>
+          </View>
+        )}
+        {lookupMode === 'es-to-en' && englishWord && spanishWord && (
+          <View style={styles.section}>
+            <Text style={styles.label}>Resolved pair</Text>
+            <View style={styles.translationBox}>
+              <Text style={styles.translationText}>
+                {spanishWord} → {englishWord}
+              </Text>
             </View>
           </View>
         )}
@@ -564,6 +670,28 @@ const styles = StyleSheet.create({
   },
   lookupButton: {
     padding: 8,
+  },
+  modeRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  modeChip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: '#E5E5EA',
+  },
+  modeChipSelected: {
+    backgroundColor: '#007AFF',
+  },
+  modeChipText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#000',
+  },
+  modeChipTextSelected: {
+    color: '#fff',
   },
   translationBox: {
     backgroundColor: '#F2F2F7',
