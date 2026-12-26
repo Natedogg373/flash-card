@@ -61,3 +61,8 @@ yarn-error.*
 .env
 .env.local
 
+# SQLite databases (keep dictionary JSON and seed files)
+*.db
+*.db-shm
+*.db-wal
+

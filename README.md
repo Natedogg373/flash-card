@@ -1,118 +1,62 @@
 # Spanish Flashcard App
 
-A mobile-native flashcard application for learning Spanish, built with React Native and Expo.
+A mobile-native and web flashcard app for learning Spanish, built with React Native, Expo, and a lightweight Node.js + SQLite sync server.
 
 ## Features
 
-- **Manual Flashcard Creation**: Type English words to automatically lookup Spanish translations from kaikki dictionary data
-- **Reversible Study Mode**: Study flashcards in both directions (English → Spanish and Spanish → English)
-- **Category-Based Piles**: Organize flashcards into piles based on topics (foods, travel, games, etc.) or parts of speech (nouns, verbs, adjectives)
-- **Progress Tracking**: Tracks the last 10 attempts for each flashcard with success/failure rates
-- **Mastery Levels**: 
-  - **Learning**: ≤50% success rate (0-5/10)
-  - **Understanding**: 60-90% success rate (6-9/10)
-  - **Mastered**: 100% success rate (10/10)
-- **Filtered Study Sessions**: Select specific piles and mastery levels to customize your study sessions
+- **Manual Flashcard Creation**: Type English or Spanish words to look up translations from the bundled dictionary
+- **Reversible Study Mode**: Study EN→ES (production) and ES→EN (recognition) separately
+- **Spaced Repetition**: Leitner-style intervals (1d → 3d → 7d → 14d → 30d); missed cards reset to 1 day
+- **Missed-card requeue**: Wrong answers come back 3–5 cards later in the same session
+- **Mastery that does not promote 1/1**: Mastered requires 5+ recent attempts at ≥90% or an explicit **Mark Known**
+- **Due Today / Weakest 20** one-tap study sessions
+- **Offline Spanish audio**: `expo-speech` on native, Web Speech API on web
+- **Example sentences** on the card back
+- **SQLite sync server** so homework HTML pages can POST cards directly
 
 ## Tech Stack
 
-- **React Native** with **Expo** (~50.0.0)
-- **TypeScript** for type safety
-- **Expo Router** for navigation
-- **AsyncStorage** for local data persistence
-- **React Native Reanimated** for smooth animations
+- **React Native** with **Expo** (~54)
+- **TypeScript**
+- **Expo Router**
+- **AsyncStorage** (offline cache) + optional REST sync
+- **Node.js `node:sqlite`** backend
+- **Coolify-ready Dockerfile** serving the Expo web export on port 3004
 
-## Setup Instructions
+## Local development
 
-1. **Install Dependencies**
-   ```bash
-   npm install
-   ```
-
-2. **Dictionary Data**
-   - The Spanish-English dictionary file is located at `data/spanish_english_llm.json`
-   - The file has been copied from the parent directory
-   - Expected format:
-     ```json
-     [
-       {
-         "en": "hello",
-         "es": "hola",
-         "pos": ["interjection", "noun"],
-         "tags": ["greetings", "common"]
-       }
-     ]
-     ```
-
-3. **Run the App**
-   ```bash
-   npm start
-   ```
-   
-   Then:
-   - Press `i` to open iOS simulator
-   - Scan QR code with Expo Go app on your iPhone
-   - Press `a` to open Android emulator
-
-## Project Structure
-
-```
-flash-card/
-├── app/                    # Expo Router app directory
-│   ├── (tabs)/            # Tab navigation screens
-│   │   ├── index.tsx      # Study screen
-│   │   ├── create.tsx     # Create flashcard screen
-│   │   ├── piles.tsx      # Manage piles screen
-│   │   └── progress.tsx   # Progress tracking screen
-│   └── _layout.tsx        # Root layout
-├── components/
-│   ├── Flashcard.tsx      # Animated flashcard component
-│   ├── ProgressBar.tsx    # Progress visualization
-│   └── CategoryFilter.tsx # Mastery level filter
-├── services/
-│   ├── storage.ts         # AsyncStorage CRUD operations
-│   ├── translation.ts     # Kaikki JSON lookup service
-│   └── progress.ts        # Mastery level calculations
-├── types/
-│   └── index.ts           # TypeScript interfaces
-├── utils/
-│   └── categories.ts      # Category utilities
-└── data/
-    └── kaikki.json        # Spanish-English dictionary data
+```bash
+npm install
+npm start          # Expo
+npm run server     # API + static host on :3004
+npm test
 ```
 
-## Usage
+The server stores SQLite at `$DATA_DIR/flashcards.db`, falling back to `./data/flashcards.db` when `/data` is not writable.
 
-1. **Create Piles**: Go to the "Piles" tab and create categories for organizing flashcards
-2. **Create Flashcards**: 
-   - Go to the "Create" tab
-   - Type an English word
-   - Tap the search icon to lookup Spanish translation
-   - Select a pile
-   - Save the flashcard
-3. **Study**: 
-   - Go to the "Study" tab
-   - Select piles and mastery levels to study
-   - Choose study direction (EN→ES, ES→EN, or Both)
-   - Start studying and mark each card as correct or incorrect
-4. **Track Progress**: View all flashcards, their mastery levels, and attempt history in the "Progress" tab
+## API
 
-## Data Models
+| Route | Purpose |
+| --- | --- |
+| `GET /health` | `{ ok, cards, piles }` (public, Coolify healthcheck) |
+| `GET /api/state` | `{ piles, flashcards, stats }` |
+| `POST /api/piles` | Create/update a pile `{ name, category? }` |
+| `POST /api/cards/upsert` | Upsert by Spanish word (reverse-looks up English if omitted) |
+| `POST /api/cards/bulk-upsert` | `{ cards: [...] }` for homework / study-guide queues |
+| `POST /api/cards/:id/attempt` | `{ success, direction }` + spaced-repetition update |
+| `PATCH /api/cards/:id` | Update markedKnown, examples, pile, etc. |
+| `DELETE /api/cards/:id` | Delete a card |
 
-- **Flashcard**: Contains English/Spanish words, pile assignment, and last 10 attempts
-- **Pile**: Category container with name and category type
-- **Attempt**: Records timestamp, success/failure, and study direction
-- **MasteryLevel**: 'learning' | 'understanding' | 'mastered'
+Set `FLASHCARD_API_TOKEN` to require `Authorization: Bearer <token>` or `X-API-Token` on `/api/*`. Leave it unset on a private Tailscale host.
 
-## Development
+## Docker / Coolify
 
-The app uses Expo for easy development and testing. All data is stored locally using AsyncStorage, making it perfect for an MVP with no backend costs.
+```bash
+docker build -t flash-card .
+docker run -p 3004:3004 -v flashcard-data:/data flash-card
+```
 
-## Future Enhancements
-
-- Spaced repetition algorithm
-- Statistics dashboard
-- Export/import flashcards
-- Cloud sync (optional)
-- Audio pronunciation
-- Example sentences from kaikki data
+- Listens on **3004**
+- Persistent volume: **`/data`**
+- Healthcheck: `GET /health`
+- Serves the Expo web app at `/`

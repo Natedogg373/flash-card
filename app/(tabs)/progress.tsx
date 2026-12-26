@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -8,8 +8,13 @@ import {
   ScrollView,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { getFlashcards, getPiles } from '@/services/storage';
-import { calculateMasteryLevel, getSuccessRate, getSuccessCount } from '@/services/progress';
+import { useFocusEffect } from 'expo-router';
+import { getFlashcards, getPiles, saveFlashcard } from '@/services/storage';
+import {
+  calculateMasteryLevel,
+  getSuccessRate,
+  getAttemptCount,
+} from '@/services/progress';
 import { Flashcard, Pile, MasteryLevel } from '@/types';
 import ProgressBar from '@/components/ProgressBar';
 import CategoryFilter from '@/components/CategoryFilter';
@@ -21,9 +26,11 @@ export default function ProgressScreen() {
   const [selectedMasteryLevels, setSelectedMasteryLevels] = useState<MasteryLevel[]>(['learning', 'understanding', 'mastered']);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [])
+  );
 
   const loadData = async () => {
     const loadedFlashcards = await getFlashcards();
@@ -79,11 +86,22 @@ export default function ProgressScreen() {
     return { mastered, understanding, learning, total: flashcards.length };
   };
 
+  const toggleMarkedKnown = async (item: Flashcard) => {
+    const updated: Flashcard = {
+      ...item,
+      markedKnown: !item.markedKnown,
+      updatedAt: new Date().toISOString(),
+    };
+    await saveFlashcard(updated);
+    await loadData();
+  };
+
   const renderFlashcard = ({ item }: { item: Flashcard }) => {
     const mastery = calculateMasteryLevel(item);
+    const productionMastery = calculateMasteryLevel(item, 'en-to-es');
+    const recognitionMastery = calculateMasteryLevel(item, 'es-to-en');
     const successRate = getSuccessRate(item);
-    const successCount = getSuccessCount(item);
-    const attemptCount = item.attempts.length;
+    const attemptCount = getAttemptCount(item);
     const isExpanded = expandedCardId === item.id;
 
     return (
@@ -116,12 +134,83 @@ export default function ProgressScreen() {
           <ProgressBar
             masteryLevel={mastery}
             successRate={successRate}
-            attemptCount={Math.min(attemptCount, 10)}
+            attemptCount={attemptCount}
+            label="overall"
           />
 
           {isExpanded && (
             <View style={styles.expandedContent}>
-              <Text style={styles.attemptsTitle}>Last 10 Attempts:</Text>
+              <View style={styles.directionRow}>
+                <View
+                  style={[
+                    styles.masteryBadge,
+                    { backgroundColor: getMasteryColor(productionMastery) },
+                  ]}>
+                  <Text style={styles.masteryBadgeText}>
+                    EN→ES {productionMastery}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.masteryBadge,
+                    { backgroundColor: getMasteryColor(recognitionMastery) },
+                  ]}>
+                  <Text style={styles.masteryBadgeText}>
+                    ES→EN {recognitionMastery}
+                  </Text>
+                </View>
+              </View>
+              <ProgressBar
+                masteryLevel={productionMastery}
+                successRate={getSuccessRate(item, 'en-to-es')}
+                attemptCount={getAttemptCount(item, 'en-to-es')}
+                label="production EN→ES"
+              />
+              <ProgressBar
+                masteryLevel={recognitionMastery}
+                successRate={getSuccessRate(item, 'es-to-en')}
+                attemptCount={getAttemptCount(item, 'es-to-en')}
+                label="recognition ES→EN"
+              />
+
+              {(item.exampleEs || item.exampleEn) && (
+                <View style={styles.exampleBox}>
+                  {item.exampleEs ? (
+                    <Text style={styles.exampleEs}>{item.exampleEs}</Text>
+                  ) : null}
+                  {item.exampleEn ? (
+                    <Text style={styles.exampleEn}>{item.exampleEn}</Text>
+                  ) : null}
+                </View>
+              )}
+
+              {item.nextReviewAt && (
+                <Text style={styles.reviewText}>
+                  Next review: {new Date(item.nextReviewAt).toLocaleDateString()}
+                </Text>
+              )}
+
+              <TouchableOpacity
+                style={[
+                  styles.knownButton,
+                  item.markedKnown && styles.knownButtonActive,
+                ]}
+                onPress={() => toggleMarkedKnown(item)}>
+                <MaterialIcons
+                  name={item.markedKnown ? 'star' : 'star-border'}
+                  size={20}
+                  color={item.markedKnown ? '#fff' : '#007AFF'}
+                />
+                <Text
+                  style={[
+                    styles.knownButtonText,
+                    item.markedKnown && styles.knownButtonTextActive,
+                  ]}>
+                  {item.markedKnown ? 'Unmark Known' : 'Mark Known'}
+                </Text>
+              </TouchableOpacity>
+
+              <Text style={styles.attemptsTitle}>Recent Attempts:</Text>
               {item.attempts.length === 0 ? (
                 <Text style={styles.noAttemptsText}>No attempts yet</Text>
               ) : (
@@ -433,6 +522,56 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#8E8E93',
     marginTop: 8,
+  },
+  directionRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 8,
+    flexWrap: 'wrap',
+  },
+  exampleBox: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    padding: 12,
+    marginTop: 8,
+  },
+  exampleEs: {
+    fontSize: 15,
+    fontStyle: 'italic',
+    color: '#1C1C1E',
+  },
+  exampleEn: {
+    fontSize: 13,
+    color: '#636366',
+    marginTop: 4,
+  },
+  reviewText: {
+    fontSize: 13,
+    color: '#8E8E93',
+    marginTop: 8,
+  },
+  knownButton: {
+    marginTop: 12,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+    backgroundColor: '#fff',
+  },
+  knownButtonActive: {
+    backgroundColor: '#007AFF',
+  },
+  knownButtonText: {
+    color: '#007AFF',
+    fontWeight: '600',
+  },
+  knownButtonTextActive: {
+    color: '#fff',
   },
 });
 

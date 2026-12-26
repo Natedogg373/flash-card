@@ -1,7 +1,11 @@
+export type StudyDirection = 'en-to-es' | 'es-to-en';
+export type StudyDirectionMode = StudyDirection | 'both';
+export type CardSource = 'manual' | 'homework' | 'study-guide' | 'seed';
+
 export interface Attempt {
-  timestamp: Date;
+  timestamp: Date | string;
   success: boolean;
-  direction: 'en-to-es' | 'es-to-en';
+  direction: StudyDirection;
 }
 
 export interface Flashcard {
@@ -10,14 +14,22 @@ export interface Flashcard {
   spanishWord: string;
   pileId: string;
   attempts: Attempt[];
-  createdAt: Date;
+  createdAt: Date | string;
+  markedKnown?: boolean;
+  source?: CardSource;
+  exampleEs?: string;
+  exampleEn?: string;
+  nextReviewAt?: string;
+  intervalDays?: number;
+  easeFactor?: number;
+  updatedAt?: string;
 }
 
 export interface Pile {
   id: string;
   name: string;
   category: string;
-  createdAt: Date;
+  createdAt: Date | string;
 }
 
 export type MasteryLevel = 'learning' | 'understanding' | 'mastered';
@@ -25,6 +37,20 @@ export type MasteryLevel = 'learning' | 'understanding' | 'mastered';
 export interface StudySessionConfig {
   pileIds: string[];
   masteryLevels: MasteryLevel[];
-  direction: 'en-to-es' | 'es-to-en' | 'both';
+  direction: StudyDirectionMode;
 }
 
+export interface StudyPrefs {
+  selectedPileIds: string[];
+  selectedMasteryLevels: MasteryLevel[];
+  studyDirection: StudyDirectionMode;
+}
+
+export interface AppStats {
+  total: number;
+  mastered: number;
+  understanding: number;
+  learning: number;
+  dueToday: number;
+  known: number;
+}
