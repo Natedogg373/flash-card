@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Platform, View, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AppHeader from '@/components/AppHeader';
 
@@ -28,7 +28,9 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <SafeAreaView
+        style={styles.safe}
+        edges={Platform.OS === 'web' ? [] : ['top', 'left', 'right', 'bottom']}>
         <AppHeader />
         <View style={styles.body}>
           <Stack screenOptions={{ headerShown: false }}>

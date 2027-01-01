@@ -54,17 +54,22 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: 4,
     marginBottom: 4,
   },
   label: {
     fontSize: 12,
     fontWeight: '600',
     color: '#000',
+    flexShrink: 1,
+    minWidth: 0,
   },
   stats: {
     fontSize: 12,
     color: '#8E8E93',
+    flexShrink: 1,
   },
   barContainer: {
     height: 8,

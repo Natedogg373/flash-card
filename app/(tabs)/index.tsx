@@ -491,13 +491,15 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: 20,
+    padding: 16,
+    maxWidth: '100%',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 16,
     color: '#000',
+    flexShrink: 1,
   },
   quickStartRow: {
     flexDirection: 'row',
@@ -537,6 +539,7 @@ const styles = StyleSheet.create({
   pileButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     padding: 12,
     borderRadius: 8,
     backgroundColor: '#F2F2F7',
@@ -561,12 +564,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   directionButton: {
+    minHeight: 44,
     paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     borderRadius: 8,
     backgroundColor: '#F2F2F7',
     borderWidth: 2,
     borderColor: 'transparent',
+    justifyContent: 'center',
   },
   directionButtonSelected: {
     backgroundColor: '#007AFF',
@@ -583,9 +588,11 @@ const styles = StyleSheet.create({
   },
   startButton: {
     backgroundColor: '#007AFF',
+    minHeight: 44,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 8,
     marginBottom: 12,
   },
@@ -608,12 +615,16 @@ const styles = StyleSheet.create({
   },
   studyHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5EA',
+    maxWidth: '100%',
   },
   exitButton: {
     flexDirection: 'row',
@@ -622,6 +633,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 8,
     minHeight: 44,
+    minWidth: 44,
   },
   exitButtonText: {
     fontSize: 14,
@@ -643,6 +655,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginBottom: 12,
+    minHeight: 44,
   },
   syncToggleText: {
     color: '#007AFF',
@@ -667,9 +680,11 @@ const styles = StyleSheet.create({
   },
   saveSyncButton: {
     backgroundColor: '#007AFF',
+    minHeight: 44,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   saveSyncButtonText: {
     color: '#fff',

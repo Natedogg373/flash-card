@@ -183,7 +183,7 @@ export default function PilesScreen() {
             style={styles.input}
             value={newPileName}
             onChangeText={setNewPileName}
-            placeholder="Pile name (e.g., Foods, Travel, Verbs)"
+            placeholder="Pile name"
           />
           <TextInput
             style={styles.input}
@@ -226,21 +226,29 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
+    gap: 8,
+    padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5EA',
+    maxWidth: '100%',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     color: '#000',
+    flexShrink: 1,
+    minWidth: 0,
   },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    minHeight: 44,
+    minWidth: 44,
+    paddingHorizontal: 8,
   },
   addButtonText: {
     color: '#007AFF',
@@ -271,9 +279,11 @@ const styles = StyleSheet.create({
   },
   createButton: {
     backgroundColor: '#007AFF',
+    minHeight: 44,
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 8,
   },
   createButtonText: {
@@ -292,15 +302,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    maxWidth: '100%',
+    minWidth: 0,
   },
   pileInfo: {
     flex: 1,
+    minWidth: 0,
   },
   pileName: {
     fontSize: 18,
     fontWeight: '600',
     color: '#000',
     marginBottom: 4,
+    flexShrink: 1,
   },
   pileCategory: {
     fontSize: 14,
@@ -316,7 +330,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionButton: {
+    minHeight: 44,
+    minWidth: 44,
     padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   editContainer: {
     flex: 1,
@@ -339,10 +357,18 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   saveEditButton: {
+    minHeight: 44,
+    minWidth: 44,
     padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cancelEditButton: {
+    minHeight: 44,
+    minWidth: 44,
     padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyState: {
     flex: 1,

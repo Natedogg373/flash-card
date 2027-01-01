@@ -84,16 +84,20 @@ const styles = StyleSheet.create({
     borderBottomWidth: Platform.OS === 'web' ? StyleSheet.hairlineWidth : 0,
     borderColor: '#C7C7CC',
     minHeight: 56,
+    height: 56,
     paddingTop: 4,
     paddingBottom: 4,
   },
   item: {
     borderRadius: 8,
-    marginHorizontal: 2,
-    paddingVertical: 2,
+    marginHorizontal: 1,
+    paddingVertical: 4,
+    minHeight: 48,
+    minWidth: 44,
+    justifyContent: 'center',
   },
   label: {
     fontSize: 11,
-    marginBottom: 2,
+    marginBottom: 0,
   },
 });

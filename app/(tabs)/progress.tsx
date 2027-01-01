@@ -360,7 +360,8 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: 20,
+    padding: 16,
+    maxWidth: '100%',
   },
   title: {
     fontSize: 28,
@@ -370,14 +371,17 @@ const styles = StyleSheet.create({
   },
   statsContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     marginBottom: 24,
     gap: 8,
   },
   statCard: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 72,
+    minWidth: 72,
     backgroundColor: '#F2F2F7',
-    padding: 16,
+    padding: 12,
     borderRadius: 12,
     alignItems: 'center',
   },
@@ -405,13 +409,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   pileChip: {
-    paddingVertical: 8,
+    minHeight: 44,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 20,
     backgroundColor: '#E5E5EA',
     marginRight: 8,
     borderWidth: 2,
     borderColor: 'transparent',
+    justifyContent: 'center',
   },
   pileChipSelected: {
     backgroundColor: '#007AFF',
@@ -439,6 +445,8 @@ const styles = StyleSheet.create({
   },
   cardInfo: {
     flex: 1,
+    minWidth: 0,
+    paddingRight: 8,
   },
   cardWord: {
     fontSize: 18,
@@ -557,6 +565,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    minHeight: 44,
     paddingVertical: 10,
     borderRadius: 8,
     borderWidth: 1,

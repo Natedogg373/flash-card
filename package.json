@@ -8,8 +8,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "server": "node server/index.js",
-    "export:web": "expo export --platform web",
-    "test": "node --test tests/server.test.js && tsx --test tests/progress.test.ts tests/studyNav.test.ts"
+    "export:web": "EXPO_BASE_URL=/__FLASH_BASE__ expo export --platform web",
+    "test": "node --test tests/server.test.js && tsx --test tests/progress.test.ts tests/studyNav.test.ts tests/basePath.test.ts && node --test --test-timeout=120000 tests/layout.test.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.0",
@@ -31,6 +31,7 @@
   "devDependencies": {
     "@babel/core": "^7.20.0",
     "@types/react": "~19.0.0",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^5.1.3"
   },
