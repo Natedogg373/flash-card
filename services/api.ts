@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Flashcard, Pile, AppStats } from '@/types';
+import { getBasePath } from '@/utils/basePath';
 
 const API_URL_KEY = '@api_url';
 const API_TOKEN_KEY = '@api_token';
@@ -8,7 +9,7 @@ const API_TOKEN_KEY = '@api_token';
 export async function getApiBase(): Promise<string | null> {
   try {
     const stored = await AsyncStorage.getItem(API_URL_KEY);
-    if (stored !== null) {
+    if (stored) {
       return stored;
     }
   } catch {
@@ -16,14 +17,20 @@ export async function getApiBase(): Promise<string | null> {
   }
 
   // Same-origin when the Expo web app is served by our Node host.
+  // Under a reverse-proxy prefix this is BASE_PATH (e.g. '/cards').
   if (Platform.OS === 'web') {
-    return '';
+    return getBasePath();
   }
   return null;
 }
 
 export async function setApiBase(url: string): Promise<void> {
-  await AsyncStorage.setItem(API_URL_KEY, url);
+  const trimmed = url.trim();
+  if (!trimmed) {
+    await AsyncStorage.removeItem(API_URL_KEY);
+    return;
+  }
+  await AsyncStorage.setItem(API_URL_KEY, trimmed);
 }
 
 export async function getApiToken(): Promise<string | null> {

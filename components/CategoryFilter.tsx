@@ -67,12 +67,16 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   button: {
-    paddingVertical: 8,
+    minHeight: 44,
+    minWidth: 44,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 8,
     backgroundColor: '#E5E5EA',
     borderWidth: 2,
     borderColor: 'transparent',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonSelected: {
     borderColor: '#000',

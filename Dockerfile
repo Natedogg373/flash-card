@@ -5,6 +5,9 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY . .
+# Bake a placeholder base URL; the Node server rewrites it at runtime from BASE_PATH
+# so one image works at `/` and at `/cards` without a rebuild.
+ENV EXPO_BASE_URL=/__FLASH_BASE__
 RUN npx expo export --platform web
 
 FROM node:22-bookworm-slim

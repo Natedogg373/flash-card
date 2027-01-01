@@ -5,6 +5,14 @@ const fs = require('fs');
 const path = require('path');
 const dbLayer = require('./db');
 const { loadDictionary } = require('./dictionary');
+const {
+  normalizeBasePath,
+  stripBasePath,
+  redirectLocation,
+  shouldRewriteText,
+  isServiceWorkerFile,
+  transformTextAsset,
+} = require('./basePath');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -54,6 +62,11 @@ function sendJson(res, status, body) {
   res.end(payload);
 }
 
+function sendHealth(res, db) {
+  const { cards, piles } = dbLayer.counts(db);
+  sendJson(res, 200, { ok: true, cards, piles });
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -81,34 +94,120 @@ function safeJoin(root, requestPath) {
   return full;
 }
 
-function serveStatic(distDir, req, res) {
+function sendTransformed(res, target, basePath) {
+  const ext = path.extname(target).toLowerCase();
+  const raw = fs.readFileSync(target);
+  const body = shouldRewriteText(ext)
+    ? transformTextAsset(target, ext, raw.toString('utf8'), basePath)
+    : raw;
+  res.statusCode = 200;
+  res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+  res.end(body);
+}
+
+function serveStatic(distDir, urlPath, req, res, basePath) {
   if (!distDir || !fs.existsSync(distDir)) {
     sendJson(res, 404, { error: 'Web bundle not found. Run expo export --platform web.' });
     return;
   }
 
-  const urlPath = req.url.split('?')[0] === '/' ? '/index.html' : req.url.split('?')[0];
-  let filePath = safeJoin(distDir, urlPath);
+  const pathname = urlPath.split('?')[0] === '/' ? '/index.html' : urlPath.split('?')[0];
+  let filePath = safeJoin(distDir, pathname);
 
-  const sendFile = (target) => {
-    const ext = path.extname(target).toLowerCase();
-    res.statusCode = 200;
-    res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
-    fs.createReadStream(target).pipe(res);
+  const sendIndex = () => {
+    const indexPath = path.join(distDir, 'index.html');
+    if (fs.existsSync(indexPath)) {
+      sendTransformed(res, indexPath, basePath);
+      return true;
+    }
+    return false;
   };
 
-  if (filePath && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-    sendFile(filePath);
+  if (filePath && isServiceWorkerFile(filePath)) {
+    sendJson(res, 404, { error: 'Not found' });
     return;
   }
 
-  const indexPath = path.join(distDir, 'index.html');
-  if (fs.existsSync(indexPath)) {
-    sendFile(indexPath);
+  if (filePath && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    sendTransformed(res, filePath, basePath);
     return;
   }
+
+  const ext = path.extname(pathname).toLowerCase();
+  if (ext && MIME[ext] && ext !== '.html') {
+    sendJson(res, 404, { error: 'Not found' });
+    return;
+  }
+
+  if (sendIndex()) return;
 
   sendJson(res, 404, { error: 'Not found' });
+}
+
+async function handleApi(pathname, req, res, { db, dictionary, apiToken }) {
+  if (!isAuthorized(req, apiToken)) {
+    sendJson(res, 401, { error: 'Unauthorized' });
+    return;
+  }
+
+  if (pathname === '/api/state' && req.method === 'GET') {
+    sendJson(res, 200, dbLayer.getState(db));
+    return;
+  }
+
+  if (pathname === '/api/piles' && req.method === 'POST') {
+    const body = await readBody(req);
+    const pile = dbLayer.upsertPile(db, body);
+    sendJson(res, 200, pile);
+    return;
+  }
+
+  const pileDelete = pathname.match(/^\/api\/piles\/([^/]+)$/);
+  if (pileDelete && req.method === 'DELETE') {
+    sendJson(res, 200, dbLayer.deletePile(db, decodeURIComponent(pileDelete[1])));
+    return;
+  }
+
+  if (pathname === '/api/cards/upsert' && req.method === 'POST') {
+    const body = await readBody(req);
+    const result = dbLayer.upsertCard(db, body, dictionary);
+    sendJson(res, 200, result);
+    return;
+  }
+
+  if (pathname === '/api/cards/bulk-upsert' && req.method === 'POST') {
+    const body = await readBody(req);
+    const cardsIn = Array.isArray(body.cards) ? body.cards : [];
+    const cards = [];
+    for (const item of cardsIn) {
+      const result = dbLayer.upsertCard(db, item, dictionary);
+      cards.push(result.card);
+    }
+    sendJson(res, 200, { upserted: cards.length, cards });
+    return;
+  }
+
+  const attemptMatch = pathname.match(/^\/api\/cards\/([^/]+)\/attempt$/);
+  if (attemptMatch && req.method === 'POST') {
+    const body = await readBody(req);
+    const card = dbLayer.recordAttempt(db, decodeURIComponent(attemptMatch[1]), body);
+    sendJson(res, 200, card);
+    return;
+  }
+
+  const cardMatch = pathname.match(/^\/api\/cards\/([^/]+)$/);
+  if (cardMatch && req.method === 'PATCH') {
+    const body = await readBody(req);
+    const card = dbLayer.patchCard(db, decodeURIComponent(cardMatch[1]), body);
+    sendJson(res, 200, card);
+    return;
+  }
+  if (cardMatch && req.method === 'DELETE') {
+    sendJson(res, 200, dbLayer.deleteCard(db, decodeURIComponent(cardMatch[1])));
+    return;
+  }
+
+  sendJson(res, 404, { error: 'Unknown API route' });
 }
 
 function createApp(options = {}) {
@@ -118,6 +217,9 @@ function createApp(options = {}) {
   const dictionaryPath = options.dictionaryPath;
   const apiToken =
     options.apiToken !== undefined ? options.apiToken : process.env.FLASHCARD_API_TOKEN;
+  const basePath = normalizeBasePath(
+    options.basePath !== undefined ? options.basePath : process.env.BASE_PATH
+  );
 
   const { db, dbPath, dataDir: resolvedDataDir } = dbLayer.openDatabase(dataDir);
   const dictionary = loadDictionary(dictionaryPath);
@@ -136,81 +238,39 @@ function createApp(options = {}) {
       const url = new URL(req.url, 'http://localhost');
       const pathname = url.pathname;
 
+      // Coolify / Docker HEALTHCHECK always hits GET /health at the container root.
       if (pathname === '/health' && req.method === 'GET') {
-        const { cards, piles } = dbLayer.counts(db);
-        sendJson(res, 200, { ok: true, cards, piles });
+        sendHealth(res, db);
         return;
       }
 
-      if (pathname.startsWith('/api/')) {
-        if (!isAuthorized(req, apiToken)) {
-          sendJson(res, 401, { error: 'Unauthorized' });
-          return;
-        }
+      const { inBase, rest, isExactBase } = stripBasePath(pathname, basePath);
 
-        if (pathname === '/api/state' && req.method === 'GET') {
-          sendJson(res, 200, dbLayer.getState(db));
-          return;
-        }
+      if (basePath && isExactBase && (req.method === 'GET' || req.method === 'HEAD')) {
+        const location = redirectLocation(req, `${basePath}/${url.search}`);
+        res.statusCode = 308;
+        res.setHeader('Location', location);
+        res.end();
+        return;
+      }
 
-        if (pathname === '/api/piles' && req.method === 'POST') {
-          const body = await readBody(req);
-          const pile = dbLayer.upsertPile(db, body);
-          sendJson(res, 200, pile);
-          return;
-        }
+      if (!inBase) {
+        sendJson(res, 404, { error: 'Not found' });
+        return;
+      }
 
-        const pileDelete = pathname.match(/^\/api\/piles\/([^/]+)$/);
-        if (pileDelete && req.method === 'DELETE') {
-          sendJson(res, 200, dbLayer.deletePile(db, decodeURIComponent(pileDelete[1])));
-          return;
-        }
+      if (rest === '/health' && req.method === 'GET') {
+        sendHealth(res, db);
+        return;
+      }
 
-        if (pathname === '/api/cards/upsert' && req.method === 'POST') {
-          const body = await readBody(req);
-          const result = dbLayer.upsertCard(db, body, dictionary);
-          sendJson(res, 200, result);
-          return;
-        }
-
-        if (pathname === '/api/cards/bulk-upsert' && req.method === 'POST') {
-          const body = await readBody(req);
-          const cardsIn = Array.isArray(body.cards) ? body.cards : [];
-          const cards = [];
-          for (const item of cardsIn) {
-            const result = dbLayer.upsertCard(db, item, dictionary);
-            cards.push(result.card);
-          }
-          sendJson(res, 200, { upserted: cards.length, cards });
-          return;
-        }
-
-        const attemptMatch = pathname.match(/^\/api\/cards\/([^/]+)\/attempt$/);
-        if (attemptMatch && req.method === 'POST') {
-          const body = await readBody(req);
-          const card = dbLayer.recordAttempt(db, decodeURIComponent(attemptMatch[1]), body);
-          sendJson(res, 200, card);
-          return;
-        }
-
-        const cardMatch = pathname.match(/^\/api\/cards\/([^/]+)$/);
-        if (cardMatch && req.method === 'PATCH') {
-          const body = await readBody(req);
-          const card = dbLayer.patchCard(db, decodeURIComponent(cardMatch[1]), body);
-          sendJson(res, 200, card);
-          return;
-        }
-        if (cardMatch && req.method === 'DELETE') {
-          sendJson(res, 200, dbLayer.deleteCard(db, decodeURIComponent(cardMatch[1])));
-          return;
-        }
-
-        sendJson(res, 404, { error: 'Unknown API route' });
+      if (rest.startsWith('/api/')) {
+        await handleApi(rest, req, res, { db, dictionary, apiToken });
         return;
       }
 
       if (req.method === 'GET' || req.method === 'HEAD') {
-        serveStatic(distDir, req, res);
+        serveStatic(distDir, rest, req, res, basePath);
         return;
       }
 
@@ -228,6 +288,7 @@ function createApp(options = {}) {
     dbPath,
     dataDir: resolvedDataDir,
     seedResult,
+    basePath,
     close() {
       return new Promise((resolve) => {
         server.close(() => {
@@ -247,11 +308,15 @@ function start() {
   const port = Number(process.env.PORT || 3004);
   const app = createApp();
   app.server.listen(port, '0.0.0.0', () => {
-    console.log(`Flashcard server listening on http://0.0.0.0:${port}`);
+    const suffix = app.basePath || '';
+    console.log(`Flashcard server listening on http://0.0.0.0:${port}${suffix || '/'}`);
     console.log(`SQLite: ${app.dbPath}`);
     console.log(
       `Seeded known words: inserted ${app.seedResult.inserted}, skipped ${app.seedResult.skipped}`
     );
+    if (app.basePath) {
+      console.log(`BASE_PATH=${app.basePath} (health: GET /health and GET ${app.basePath}/health)`);
+    }
   });
   return app;
 }
@@ -260,4 +325,4 @@ if (require.main === module) {
   start();
 }
 
-module.exports = { createApp, start };
+module.exports = { createApp, start, normalizeBasePath };

@@ -206,13 +206,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingBottom: 12,
+    maxWidth: '100%',
+    minWidth: 0,
   },
   cardContainer: {
     width: '100%',
     maxWidth: 420,
     height: 340,
+    minWidth: 0,
   },
   card: {
     position: 'absolute',
@@ -276,6 +279,8 @@ const styles = StyleSheet.create({
     color: '#1C1C1E',
     textAlign: 'center',
     marginBottom: 10,
+    width: '100%',
+    flexShrink: 1,
   },
   hintText: {
     fontSize: 14,

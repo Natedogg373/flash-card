@@ -520,7 +520,7 @@ export default function CreateScreen() {
                 style={styles.input}
                 value={newPileName}
                 onChangeText={setNewPileName}
-                placeholder="Pile name (e.g., Foods, Travel)"
+                placeholder="Pile name"
               />
               <TextInput
                 style={styles.input}
@@ -637,7 +637,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   content: {
-    padding: 20,
+    padding: 16,
+    maxWidth: '100%',
   },
   title: {
     fontSize: 28,
@@ -669,7 +670,11 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   lookupButton: {
+    minHeight: 44,
+    minWidth: 44,
     padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modeRow: {
     flexDirection: 'row',
@@ -677,10 +682,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   modeChip: {
-    paddingVertical: 8,
+    minHeight: 44,
+    paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 20,
     backgroundColor: '#E5E5EA',
+    justifyContent: 'center',
   },
   modeChipSelected: {
     backgroundColor: '#007AFF',
@@ -707,14 +714,19 @@ const styles = StyleSheet.create({
   },
   pileHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 8,
   },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    minHeight: 44,
+    minWidth: 44,
+    paddingHorizontal: 4,
   },
   addButtonText: {
     color: '#007AFF',
@@ -729,9 +741,11 @@ const styles = StyleSheet.create({
   },
   createPileButton: {
     backgroundColor: '#007AFF',
+    minHeight: 44,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 8,
   },
   createPileButtonText: {
@@ -743,13 +757,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   pileChip: {
-    paddingVertical: 8,
+    minHeight: 44,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 20,
     backgroundColor: '#E5E5EA',
     marginRight: 8,
     borderWidth: 2,
     borderColor: 'transparent',
+    justifyContent: 'center',
   },
   pileChipSelected: {
     backgroundColor: '#007AFF',
@@ -798,9 +814,11 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     backgroundColor: '#007AFF',
+    minHeight: 44,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 8,
   },
   saveButtonDisabled: {
@@ -833,6 +851,7 @@ const styles = StyleSheet.create({
   },
   bulkImportButton: {
     backgroundColor: '#34C759',
+    minHeight: 44,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',

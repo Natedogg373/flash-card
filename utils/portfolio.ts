@@ -1,6 +1,9 @@
 import { Linking, Platform } from 'react-native';
 
-export const PORTFOLIO_URL = 'https://nates-portfolio.pages.dev';
+/** Same-origin portfolio at `/` (the reverse proxy serves it on this host). */
+export const PORTFOLIO_URL = '/';
+
+const NATIVE_PORTFOLIO_URL = 'https://nates-portfolio.pages.dev';
 
 /**
  * Open Nate's portfolio. Web must stay in the same tab (window.location.href);
@@ -11,5 +14,5 @@ export function openPortfolio(): void {
     window.location.href = PORTFOLIO_URL;
     return;
   }
-  Linking.openURL(PORTFOLIO_URL);
+  Linking.openURL(NATIVE_PORTFOLIO_URL);
 }

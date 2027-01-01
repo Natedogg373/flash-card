@@ -10,11 +10,29 @@ const { createApp } = require('../server/index');
 const seedPath = path.join(__dirname, '..', 'server', 'seed-known-words.json');
 const dictionaryPath = path.join(__dirname, '..', 'data', 'spanish_english_llm.json');
 
-function makeDist(dir) {
-  fs.mkdirSync(dir, { recursive: true });
+function makeDist(dir, { placeholder = false } = {}) {
+  fs.mkdirSync(path.join(dir, '_expo', 'static', 'js', 'web'), { recursive: true });
+  const prefix = placeholder ? '/__FLASH_BASE__' : '';
   fs.writeFileSync(
     path.join(dir, 'index.html'),
-    '<!doctype html><html><body>Spanish Flash Cards</body></html>'
+    `<!doctype html><html><head>
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+      <link rel="icon" href="${prefix}/favicon.ico">
+      <script src="${prefix}/_expo/static/js/web/entry.js"></script>
+    </head><body>Spanish Flash Cards</body></html>`
+  );
+  fs.writeFileSync(
+    path.join(dir, '_expo', 'static', 'js', 'web', 'entry.js'),
+    `window.EXPO_BASE_URL=${JSON.stringify(placeholder ? '/__FLASH_BASE__' : '')};`
+  );
+  fs.writeFileSync(path.join(dir, 'favicon.ico'), 'ico');
+  fs.writeFileSync(
+    path.join(dir, 'manifest.json'),
+    JSON.stringify({
+      name: 'Spanish Flashcard',
+      start_url: placeholder ? '/__FLASH_BASE__/' : '/',
+      scope: '/',
+    })
   );
 }
 
@@ -205,6 +223,15 @@ describe('flashcard API server', () => {
     assert.equal(res.status, 200);
     const html = await res.text();
     assert.match(html, /Spanish Flash Cards/);
+    assert.match(html, /window\.__BASE_PATH__=""/);
+    assert.equal(res.headers.get('set-cookie'), null);
+  });
+
+  it('does not set cookies', async () => {
+    const health = await fetch(`${base}/health`);
+    const api = await fetch(`${base}/api/state`);
+    assert.equal(health.headers.get('set-cookie'), null);
+    assert.equal(api.headers.get('set-cookie'), null);
   });
 
   it('requires a token on /api/* when FLASHCARD_API_TOKEN is set, but /health stays public', async () => {
@@ -239,5 +266,149 @@ describe('flashcard API server', () => {
       await authed.close();
       fs.rmSync(tokenTmp, { recursive: true, force: true });
     }
+  });
+});
+
+describe('flashcard API server under BASE_PATH=/cards', () => {
+  let tmp;
+  let app;
+  let base;
+
+  before(async () => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'flash-card-prefix-'));
+    const distDir = path.join(tmp, 'dist');
+    makeDist(distDir, { placeholder: true });
+    app = createApp({
+      dataDir: tmp,
+      distDir,
+      seedPath,
+      dictionaryPath,
+      apiToken: undefined,
+      basePath: '/cards/',
+    });
+    assert.equal(app.basePath, '/cards');
+    base = await listen(app);
+  });
+
+  after(async () => {
+    await app.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('GET /health at root still works for the container healthcheck', async () => {
+    const res = await fetch(`${base}/health`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.cards, 59);
+  });
+
+  it('GET /cards/health is served under the prefix', async () => {
+    const res = await fetch(`${base}/cards/health`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.cards, 59);
+  });
+
+  it('serves the API under the prefix', async () => {
+    const res = await fetch(`${base}/cards/api/state`);
+    assert.equal(res.status, 200);
+    const state = await res.json();
+    assert.ok(Array.isArray(state.flashcards));
+    assert.equal(state.flashcards.length, 59);
+
+    const upsert = await fetch(`${base}/cards/api/cards/upsert`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ es: 'mesa', en: 'table' }),
+    });
+    assert.equal(upsert.status, 200);
+    const created = await upsert.json();
+    assert.equal(created.card.spanishWord.toLowerCase(), 'mesa');
+  });
+
+  it('keeps CORS working on prefixed /api/*', async () => {
+    const nullRes = await fetch(`${base}/cards/api/state`, {
+      headers: { Origin: 'null' },
+    });
+    assert.equal(nullRes.headers.get('access-control-allow-origin'), 'null');
+
+    const sameOrigin = await fetch(`${base}/cards/api/state`, {
+      headers: { Origin: 'http://127.0.0.1:3004' },
+    });
+    assert.equal(sameOrigin.headers.get('access-control-allow-origin'), 'http://127.0.0.1:3004');
+
+    const portfolio = await fetch(`${base}/cards/api/state`, {
+      headers: { Origin: 'https://nates-portfolio.pages.dev' },
+    });
+    assert.equal(
+      portfolio.headers.get('access-control-allow-origin'),
+      'https://nates-portfolio.pages.dev'
+    );
+  });
+
+  it('injects BASE_PATH into index.html and rewrites asset URLs', async () => {
+    const res = await fetch(`${base}/cards/`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /Spanish Flash Cards/);
+    assert.match(html, /window\.__BASE_PATH__="\/cards"/);
+    assert.match(html, /<base href="\/cards\/">/);
+    assert.match(html, /src="\/cards\/_expo\/static\/js\/web\/entry\.js"/);
+    assert.match(html, /viewport-fit=cover/);
+    assert.match(html, /id="flash-layout"/);
+    assert.match(html, /safe-area-inset-top/);
+    assert.doesNotMatch(html, /__FLASH_BASE__/);
+    assert.doesNotMatch(html, /src="\/_expo\//);
+  });
+
+  it('rewrites JS bundle placeholder and serves assets under the prefix', async () => {
+    const res = await fetch(`${base}/cards/_expo/static/js/web/entry.js`);
+    assert.equal(res.status, 200);
+    const js = await res.text();
+    assert.match(js, /window\.EXPO_BASE_URL="\/cards"/);
+    assert.doesNotMatch(js, /__FLASH_BASE__/);
+  });
+
+  it('rewrites the web manifest scope and start_url away from /', async () => {
+    const res = await fetch(`${base}/cards/manifest.json`);
+    assert.equal(res.status, 200);
+    const manifest = await res.json();
+    assert.equal(manifest.scope, '/cards/');
+    assert.equal(manifest.start_url, '/cards/');
+  });
+
+  it('SPA-fallbacks nested routes under the prefix', async () => {
+    const res = await fetch(`${base}/cards/progress`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /Spanish Flash Cards/);
+    assert.match(html, /window\.__BASE_PATH__="\/cards"/);
+  });
+
+  it('does not serve the app at / when prefixed', async () => {
+    const res = await fetch(`${base}/`);
+    assert.equal(res.status, 404);
+  });
+
+  it('redirects /cards to /cards/ using X-Forwarded proto and host', async () => {
+    const res = await fetch(`${base}/cards`, {
+      redirect: 'manual',
+      headers: {
+        'X-Forwarded-Proto': 'https',
+        'X-Forwarded-Host': 'projectserver.tail6f8e33.ts.net',
+        'X-Forwarded-Prefix': '/cards',
+      },
+    });
+    assert.equal(res.status, 308);
+    assert.equal(res.headers.get('location'), 'https://projectserver.tail6f8e33.ts.net/cards/');
+    assert.notEqual(res.headers.get('location'), '/');
+  });
+
+  it('uses a prefixed relative Location when forwarded headers are absent', async () => {
+    const res = await fetch(`${base}/cards`, { redirect: 'manual' });
+    assert.equal(res.status, 308);
+    assert.equal(res.headers.get('location'), '/cards/');
   });
 });
