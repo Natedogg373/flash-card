@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "server": "node server/index.js",
     "export:web": "expo export --platform web",
-    "test": "node --test tests/server.test.js && tsx --test tests/progress.test.ts"
+    "test": "node --test tests/server.test.js && tsx --test tests/progress.test.ts tests/studyNav.test.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.0",

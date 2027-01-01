@@ -1,12 +1,15 @@
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import AppHeader from '@/components/AppHeader';
 
 export default function RootLayout() {
   useEffect(() => {
     // Log for debugging and catch errors
     if (typeof window !== 'undefined') {
       console.log('App loaded on web platform');
-      
+
       // Log any unhandled errors to help debug
       const originalError = window.onerror;
       window.onerror = (message, source, lineno, colno, error) => {
@@ -16,7 +19,7 @@ export default function RootLayout() {
         }
         return false;
       };
-      
+
       window.addEventListener('unhandledrejection', (event) => {
         console.error('Unhandled promise rejection:', event.reason);
       });
@@ -24,9 +27,25 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <Stack>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+        <AppHeader />
+        <View style={styles.body}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          </Stack>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  body: {
+    flex: 1,
+  },
+});
