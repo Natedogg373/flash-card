@@ -10,6 +10,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { appAlert } from '@/utils/alert';
 import { useFocusEffect } from 'expo-router';
+import { subscribeExitStudy } from '@/utils/studyNav';
 import {
   getFlashcards,
   getPiles,
@@ -89,6 +90,14 @@ export default function StudyScreen() {
       loadPiles();
     }, [])
   );
+
+  const endStudySession = useCallback(() => {
+    setIsStudying(false);
+    setCurrentCardIndex(0);
+    setStudyFlashcards([]);
+  }, []);
+
+  useEffect(() => subscribeExitStudy(endStudySession), [endStudySession]);
 
   useEffect(() => {
     (async () => {
@@ -191,11 +200,7 @@ export default function StudyScreen() {
       appAlert('Complete!', 'You have finished studying all selected flashcards!', [
         {
           text: 'OK',
-          onPress: () => {
-            setIsStudying(false);
-            setCurrentCardIndex(0);
-            setStudyFlashcards([]);
-          },
+          onPress: endStudySession,
         },
       ]);
     }
@@ -287,13 +292,12 @@ export default function StudyScreen() {
         <View style={styles.studyHeader}>
           <TouchableOpacity
             style={styles.exitButton}
-            onPress={() => {
-              setIsStudying(false);
-              setCurrentCardIndex(0);
-              setStudyFlashcards([]);
-            }}
-            activeOpacity={0.7}>
-            <MaterialIcons name="close" size={24} color="#000" />
+            onPress={endStudySession}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="End session and go home">
+            <MaterialIcons name="home" size={22} color="#007AFF" />
+            <Text style={styles.exitButtonText}>Home</Text>
           </TouchableOpacity>
           <Text style={styles.progressText}>
             {currentCardIndex + 1} / {studyFlashcards.length}
@@ -612,7 +616,17 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E5EA',
   },
   exitButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    minHeight: 44,
+  },
+  exitButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#007AFF',
   },
   progressText: {
     fontSize: 16,
